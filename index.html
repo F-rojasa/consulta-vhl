@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta de labores (prueba)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 16px; color: #1f2a1f; background: #fafaf7; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  input, select { font-size: 16px; padding: 8px; border: 1px solid #bbb; border-radius: 6px; }
+  input { flex: 1; min-width: 180px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+  th { background: #2f5d3a; color: #fff; }
+  td:last-child, th:last-child { text-align: right; }
+</style>
+</head>
+<body>
+<h1>Consulta de labores</h1>
+<p>Datos ficticios de prueba.</p>
+<div class="filtros">
+  <select id="especie"><option value="">Todas las especies</option></select>
+  <input id="buscar" type="search" placeholder="Buscar labor...">
+</div>
+<table>
+  <thead><tr><th>Especie</th><th>Labor</th><th>Unidad</th><th>Valor ($)</th></tr></thead>
+  <tbody id="filas"></tbody>
+</table>
+<p id="total"></p>
+
+<script src="datos.js"></script>
+<script>
+  const especie = document.getElementById('especie');
+  const buscar = document.getElementById('buscar');
+  const filas = document.getElementById('filas');
+  const limpiar = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  [...new Set(DATOS.map(d => d.especie))].sort().forEach(e => especie.add(new Option(e, e)));
+
+  function mostrar() {
+    const lista = DATOS.filter(d =>
+      (!especie.value || d.especie === especie.value) &&
+      limpiar(d.labor).includes(limpiar(buscar.value)));
+    filas.replaceChildren(...lista.map(d => {
+      const tr = document.createElement('tr');
+      [d.especie, d.labor, d.unidad, d.valor.toLocaleString('es-CL')].forEach(v => {
+        tr.insertCell().textContent = v;
+      });
+      return tr;
+    }));
+    document.getElementById('total').textContent = lista.length + ' resultado(s)';
+  }
+
+  especie.addEventListener('change', mostrar);
+  buscar.addEventListener('input', mostrar);
+  mostrar();
+</script>
+</body>
+</html>
